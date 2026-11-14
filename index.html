@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#2F2C3A">
+  <title>Escape del Lab · Fscience</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="hud">
+      <div id="slots"></div>
+      <button id="btnNotes" aria-label="Notas">📋</button>
+    </header>
+
+    <main id="stage"><canvas id="game"></canvas></main>
+
+    <footer id="controls">
+      <div class="dpad">
+        <button data-dir="up" class="d up">▲</button>
+        <button data-dir="left" class="d left">◀</button>
+        <button data-dir="right" class="d right">▶</button>
+        <button data-dir="down" class="d down">▼</button>
+      </div>
+      <p class="hint">Toque la sala para caminar<br>o use las flechas</p>
+      <button id="btnA" class="abtn">A</button>
+    </footer>
+  </div>
+
+  <!-- Diálogo estilo Pokémon -->
+  <div id="dialog" class="hidden">
+    <div class="box">
+      <div class="name"></div>
+      <div class="text"></div>
+      <div class="choices"></div>
+      <div class="next">▼</div>
+    </div>
+  </div>
+
+  <!-- Pantallas -->
+  <section id="start" class="screen"></section>
+  <section id="notes" class="screen hidden"></section>
+  <section id="prize" class="screen hidden"></section>
+  <div id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
