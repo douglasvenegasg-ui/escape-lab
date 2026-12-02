@@ -26,13 +26,26 @@ window.GAME_DATA = {
     accent: "#E07A5F"
   },
 
-  // Cuántas piezas del código recibe cada jugadora (cooperativo forzado).
-  // Nunca recibe la pieza de su propio proyecto.
-  piecesPerPlayer: 2,
+  // Estudiantes que NO vienen: aparecen en gris con 💀 y no se pueden elegir.
+  absent: ["Cata", "Camille"],
 
   // ------------------------------------------------------------------
-  //  PROYECTOS = ESTACIONES. El orden define el orden del código final.
-  //  Código final = piece1 + piece2 + ... (por defecto: "POSTRE")
+  //  CLAVES (cooperativo forzado)
+  //  Las jugadoras se reparten en grupos secretos, uno por clave.
+  //  Cada clave tiene una pieza por estación (en el orden de "projects").
+  //  Dentro de cada grupo, nadie recibe la pieza de su propio proyecto,
+  //  así que SIEMPRE tienen que pedirle piezas a su compañera de grupo.
+  //  Como cada grupo tiene una palabra distinta, escuchar a otras no sirve.
+  // ------------------------------------------------------------------
+  codes: [
+    { pieces: ["PO", "S", "T", "R", "E"],   prize: "Su clave fue POSTRE. (TODO: premio real para este grupo)" },
+    { pieces: ["HE", "L", "A", "D", "O"],   prize: "Su clave fue HELADO. (TODO: premio real para este grupo)" },
+    { pieces: ["CA", "FE", "CI", "T", "O"], prize: "Su clave fue CAFECITO. (TODO: premio real para este grupo)" }
+  ],
+
+  // ------------------------------------------------------------------
+  //  PROYECTOS = ESTACIONES. El orden define el orden de las piezas de la clave.
+  //  absentLines: lo que dice el NPC sobre una integrante que no vino.
   // ------------------------------------------------------------------
   projects: [
     {
@@ -41,7 +54,6 @@ window.GAME_DATA = {
       emoji: "🍄",
       color: "#B08968",
       members: ["Jimena"],
-      piece: "PO",
       zone: { x: 1, y: 1, w: 3, h: 3 },
       objects: [
         { e: "🍄", x: 1, y: 1 },
@@ -76,7 +88,6 @@ window.GAME_DATA = {
       emoji: "🍫",
       color: "#7F5539",
       members: ["Karina", "Cata"],
-      piece: "S",
       zone: { x: 7, y: 1, w: 3, h: 3 },
       objects: [
         { e: "🫘", x: 8, y: 1 },
@@ -87,6 +98,10 @@ window.GAME_DATA = {
         x: 8, y: 3,
         look: { skin: "#A86F4C", hair: "#1F1A17", shirt: "#C25B4A", pants: "#4A3427" },
         muletillas: ["¡Qué chocolate más bonito!", "Eso se fermenta solito."],   // TODO
+        absentLines: [
+          "Por cierto... ¿y Cata? Me dijeron que no viene porque está ESTUDIANDO.",
+          "¿Estudiando? ¿En fin de semestre? Esa muchacha fermenta conocimiento 24/7. Igual le guardo un chocolatito."
+        ],
         intro: [
           "Buenas, buenas. ¿Viene por cacao? Aquí en la finca no se regala nada. {m}",
           "El cacao bueno se gana... respondiendo bien."
@@ -111,7 +126,6 @@ window.GAME_DATA = {
       emoji: "📦",
       color: "#6B9080",
       members: ["Victoria", "Isabel"],
-      piece: "T",
       zone: { x: 1, y: 7, w: 3, h: 3 },
       objects: [
         { e: "📦", x: 1, y: 7 },
@@ -146,7 +160,6 @@ window.GAME_DATA = {
       emoji: "🌸",
       color: "#D4A373",
       members: ["Andrea", "Camille"],
-      piece: "R",
       zone: { x: 7, y: 7, w: 3, h: 3 },
       objects: [
         { e: "🌸", x: 9, y: 7 },
@@ -157,6 +170,10 @@ window.GAME_DATA = {
         x: 8, y: 8,
         look: { skin: "#E8C2A0", hair: "#F2F2F2", shirt: "#8E7DBE", pants: "#4B3F5E" },
         muletillas: ["Ay, mi amor.", "Eso huele a gloria."],   // TODO
+        absentLines: [
+          "Ay, mi amor... ¿y Camille? ¿No vino?",
+          "Mmm. Sospechoso. Muy sospechoso. La última vez que alguien faltó así, desapareció una vaina curada entera. 🕵️"
+        ],
         intro: [
           "Venga, mi amor, acérquese. Yo polinizo flores a mano desde antes que existiera el Erasmus. {m}",
           "Pero antes de darle algo, una preguntita."
@@ -181,7 +198,6 @@ window.GAME_DATA = {
       emoji: "❓",
       color: "#9A8C98",
       members: ["Mariana"],
-      piece: "E",
       zone: { x: 4, y: 4, w: 3, h: 2 },
       objects: [
         { e: "❓", x: 5, y: 4 }
@@ -240,8 +256,8 @@ window.GAME_DATA = {
       lines: [
         "¿Quién dejó la cristalería sin lavar? Ya sé que fue alguien de esta sala.",
         "El rotavapor no se usa sin reservar. NUNCA.",
-        "Consejo: la puerta de arriba pide un código. Cada estación tiene un pedacito... pero no todas se lo dan a todas.",
-        "Si una pieza no te toca, alguien en la mesa la tiene. Hablen, que para eso es el almuerzo."
+        "Consejo: el Profe está junto a la puerta y no deja salir a nadie sin su clave. Cada estación tiene un pedacito... pero no todas se lo dan a todas.",
+        "Y no copien la clave de la de al lado: cada una tiene una palabra distinta. Hablen, que para eso es el almuerzo."
       ]
     },
     {
@@ -261,31 +277,48 @@ window.GAME_DATA = {
   ],
 
   // ------------------------------------------------------------------
-  //  PUERTA y JEFE FINAL
+  //  PUERTA y PROFE (jefe final: pide la clave)
   // ------------------------------------------------------------------
   door: {
     x: 5, y: 0,
     name: "🚪 Puerta del Lab",
-    intro: "La puerta tiene un candado con letras. Una nota dice: «Junte las piezas en orden: 🍄 → 🍫 → 📦 → 🌸 → ❓».",
-    wrong: "*CLANK* Código incorrecto. Revise el orden o pregunte en la mesa quién tiene las demás piezas."
+    locked: "La puerta está cerrada con llave. El Profe la tiene... y no la va a soltar sin la clave."
   },
 
-  boss: {
-    name: "El Profe (jefe final)",
+  profe: {
+    name: "Profe Douglas",
     x: 6, y: 1,
-    look: { skin: "#D8A47F", hair: "#2B2B2B", shirt: "#E07A5F", pants: "#3D405B" },
-    lines: [
-      "¡Vaya, vaya! Lograron abrir la puerta del lab. Ahora soy el jefe final. 😎",
-      "Este semestre leyeron artículos, presentaron avances, sobrevivieron a Reviewer 2...",
-      "...y aprendieron un poquito del proyecto de cada una. Ese era el truco desde el principio.",
-      "Pero como todo buen jefe final, tengo una recompensa..."
-    ]
+    look: { skin: "#D8A47F", hair: "#2B2B2B", shirt: "#FFFFFF", pants: "#3D405B" },   // bata de lab
+    muletillas: ["Eso hay que medirlo.", "Depende del blanco.", "¿Y la réplica?"],
+    intro: [
+      "¡Alto! Nadie sale de este lab sin pasar por el control de calidad. {m}",
+      "¿Saben qué hace un HPLC-MS? Pesa moléculas. Es como una balanza de cocina... pero cuesta como una casa muy grande.",
+      "Y hablando de hambre: cada una tiene una clave DISTINTA. Junte sus piezas en orden: 🍄 → 🍫 → 📦 → 🌸 → ❓"
+    ],
+    again: [
+      "¿Otra vez por aquí? Espero que esta vez venga con la clave limpia. {m}",
+      "Volvió. Como la mancha en la cristalería que nadie lava. {m}"
+    ],
+    ask: "A ver, inyecte la clave en el equipo:",
+    wrong: [
+      "*BIIIP* El equipo dice: «muestra no identificada». {m}",
+      "Esa clave tiene más ruido que la radio del bus.",
+      "Mmm... eso no lo encuentro ni en la base de datos ni en Google.",
+      "Esa clave está contaminada. ¿Seguro que preguntó en la mesa?",
+      "Si eso es una clave, yo soy Reviewer 2. Intente otra vez."
+    ],
+    win: [
+      "...",
+      "*BIP BIP* Pico limpio, señal perfecta. ¡Identificación confirmada! 🎉",
+      "Este semestre leyeron artículos, presentaron avances y sobrevivieron a Reviewer 2. Y hoy aprendieron un poquito del proyecto de cada una. Ese era el truco.",
+      "La puerta está abierta. Pero antes... la recompensa."
+    ],
+    done: "Ya pasaron el control de calidad. Vayan a comer, que el HPLC no se va a ningún lado. {m}"
   },
 
-  // Premio REAL: edite esto con lo que usted vaya a dar en el almuerzo.
   prize: {
     title: "🎉 ¡Escaparon del lab!",
-    text: "Muestren esta pantalla al profe para reclamar el premio. (TODO: describir el premio real: postre, sobre sorpresa, etc.)"
+    text: "Muestren esta pantalla al profe para reclamar el premio."
   },
 
   // ------------------------------------------------------------------
@@ -295,10 +328,11 @@ window.GAME_DATA = {
     intro: [
       "Es el último lab meeting del semestre... y alguien cerró la puerta con candado.",
       "Cada estación de la sala guarda una pieza del código. Hable con los personajes y responda sus preguntas.",
-      "Ojo: no todas las piezas le tocan a usted. Las que le faltan las tiene alguien más en la mesa. 😉"
+      "Ojo: su clave es secreta y distinta a la de las demás. Algunas piezas no se las van a dar a usted: las tiene UNA persona en la mesa.",
+      "Cuando tenga la clave completa, llévesela al Profe (arriba, junto a la puerta). 😉"
     ],
     ownProject: "Ah no, a usted no le pregunto: este es SU proyecto, se lo sabe de memoria. Mande a alguien de otro equipo. {m}",
-    noPiece: "Le daría la pieza, pero ya se la di a {holder}. Vaya pregúntele en la mesa. {m}",
+    noPiece: "Le daría su pieza, pero ya se la di a {holder}. Vaya pregúntele en la mesa. {m}",
     gotPiece: "Tome, pieza {n} de {total}: «{piece}». ¡No la pierda! {m}",
     alreadyDone: "Ya hablamos, {jugador}. {m}"
   },
@@ -308,6 +342,6 @@ window.GAME_DATA = {
     { id: "cafeina", name: "☕ Cafeína dependiente", desc: "Habló 5 veces con la cafetera." },
     { id: "reviewer", name: "🥀 Sobreviviente de Reviewer 2", desc: "Aguantó 3 rechazos seguidos." },
     { id: "sabia", name: "🧠 Sabe de todo", desc: "Respondió todas las preguntas que le tocaban." },
-    { id: "escape", name: "🚪 Escapó del lab", desc: "Abrió la puerta final." }
+    { id: "escape", name: "🚪 Escapó del lab", desc: "Le dio la clave correcta al Profe." }
   ]
 };

@@ -6,7 +6,7 @@
   const D = window.GAME_DATA;
   const PAL = D.palette;
   const COLS = 11, ROWS = 15;
-  const SAVE_KEY = 'escape-lab-fscience-v1';
+  const SAVE_KEY = 'escape-lab-fscience-v2';
   const SPEED = 7; // casillas por segundo
   const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   const $ = s => document.querySelector(s);
@@ -24,34 +24,44 @@
 
   // ---------------- guardado ----------------
   const store = {
-    get() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return null; } },
-    set(v) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(v)); } catch (e) { } },
-    clear() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } }
+    // sessionStorage: sobrevive a recargar la pestaña, pero abrir el enlace de nuevo empieza de cero
+    get() { try { return JSON.parse(sessionStorage.getItem(SAVE_KEY)); } catch (e) { return null; } },
+    set(v) { try { sessionStorage.setItem(SAVE_KEY, JSON.stringify(v)); } catch (e) { } },
+    clear() { try { sessionStorage.removeItem(SAVE_KEY); } catch (e) { } }
   };
   let S = null;
   const save = () => { if (S) { S.pos = { x: P.x, y: P.y, dir: P.dir }; store.set(S); } };
 
-  // ---------------- jugadoras y reparto de piezas ----------------
+  // ---------------- jugadoras, grupos y reparto de piezas ----------------
   const projects = D.projects;
+  const codes = D.codes;
   const projIdx = id => projects.findIndex(p => p.id === id);
-  const players = [];
-  projects.forEach(p => p.members.forEach(m => players.push({ name: m, project: p.id })));
-  (function assignPieces() {
-    const n = projects.length, k = Math.min(D.piecesPerPlayer, n - 1);
-    let ptr = 0;
-    players.forEach(pl => {
-      pl.pieces = [];
-      const own = projIdx(pl.project);
-      let guard = 0;
-      while (pl.pieces.length < k && guard++ < n * 4) {
-        const i = ptr++ % n;
-        if (i === own || pl.pieces.includes(i)) continue;
-        pl.pieces.push(i);
-      }
-    });
+  const absent = new Set(D.absent || []);
+  const roster = [];   // todas (incluye ausentes, para la pantalla de inicio)
+  projects.forEach(p => p.members.forEach(m => roster.push({ name: m, project: p.id, absent: absent.has(m) })));
+  const players = roster.filter(r => !r.absent);
+
+  // Grupos: se ordenan por proyecto más numeroso y se reparten en ronda,
+  // así dos personas del mismo proyecto no quedan en el mismo grupo.
+  (function assignGroups() {
+    const freq = {}; players.forEach(p => freq[p.project] = (freq[p.project] || 0) + 1);
+    const sorted = players.slice().sort((a, b) => freq[b.project] - freq[a.project] || projIdx(a.project) - projIdx(b.project));
+    const nG = Math.max(1, Math.min(codes.length, Math.floor(players.length / 2)));
+    sorted.forEach((p, i) => { p.group = i % nG; });
+    for (let g = 0; g < nG; g++) {
+      const mem = players.filter(p => p.group === g);
+      mem.forEach(p => p.pieces = []);
+      projects.forEach((pr, s) => {
+        const cand = mem.filter(p => p.project !== pr.id).sort((a, b) => a.pieces.length - b.pieces.length);
+        if (cand.length) cand[0].pieces.push(s);
+      });
+    }
   })();
-  const holdersOf = i => players.filter(p => p.pieces.includes(i)).map(p => p.name);
-  const finalCode = projects.map(p => p.piece).join('');
+  const partnersOf = name => { const me = players.find(p => p.name === name); return me ? players.filter(p => p.group === me.group && p.name !== name) : []; };
+  const holderOf = i => { const h = partnersOf(S.name).filter(p => p.pieces.includes(i)); return h.length ? h[0].name : '¿?'; };
+  const myCode = () => codes[S.group] || codes[0];
+  const pieceOf = i => myCode().pieces[i];
+  const codeWord = () => myCode().pieces.join('');
   const hasPiece = i => S.profe || S.pieces.includes(i);
 
   // ---------------- entidades ----------------
@@ -64,8 +74,8 @@
   D.extras.forEach(x => entities.push({ kind: x.kind, x: x.x, y: x.y, e: x.e, npc: x, dir: 'down', talk: () => talkExtra(x) }));
   const door = { kind: 'door', x: D.door.x, y: D.door.y, talk: () => talkDoor() };
   entities.push(door);
-  const boss = { kind: 'npc', x: D.boss.x, y: D.boss.y, npc: D.boss, dir: 'down', hidden: () => !(S && S.done), talk: () => talkBoss() };
-  entities.push(boss);
+  const profe = { kind: 'npc', x: D.profe.x, y: D.profe.y, npc: D.profe, dir: 'down', isProfe: true, talk: () => talkProfe() };
+  entities.push(profe);
 
   const visible = e => !(e.hidden && e.hidden());
   const isWall = (x, y) => x <= 0 || y <= 0 || x >= COLS - 1 || y >= ROWS - 1;
@@ -154,6 +164,8 @@
     } else {
       for (const l of n.intro) await say(n.name, fill(l, n));
       S.met[p.id] = true;
+      const miss = p.members.filter(m => absent.has(m));
+      if (miss.length && n.absentLines) for (const l of n.absentLines) await say(n.name, fill(l, n));
     }
     if (!S.profe && S.project === p.id) { await say(n.name, fill(D.text.ownProject, n)); return; }
 
@@ -173,10 +185,9 @@
 
     if (hasPiece(i)) {
       S.known[i] = true;
-      await say(n.name, fill(D.text.gotPiece, n, { n: i + 1, total: projects.length, piece: p.piece }));
+      await say(n.name, fill(D.text.gotPiece, n, { n: i + 1, total: projects.length, piece: pieceOf(i) }));
     } else {
-      const hs = holdersOf(i).filter(h => h !== S.name);
-      const h = hs[hash(S.name + i) % hs.length];
+      const h = holderOf(i);
       S.hints[i] = h;
       await say(n.name, fill(D.text.noPiece, n, { holder: h }));
     }
@@ -200,21 +211,24 @@
 
   async function talkDoor() {
     if (S.done) { showPrize(); return; }
-    const code = await askCode(D.door.name, D.door.intro);
-    if (code === null) return;
-    if (norm(code) === norm(finalCode)) {
-      S.done = true; S.end = S.end || Date.now();
-      award('escape');
-      await say(D.door.name, '*CLICK* ¡La puerta se abre! Alguien entra...');
-      await talkBoss();
-      showPrize();
-    } else {
-      await say(D.door.name, D.door.wrong);
-    }
+    await say(D.door.name, D.door.locked);
   }
 
-  async function talkBoss() {
-    for (const l of D.boss.lines) await say(D.boss.name, fill(l, D.boss));
+  async function talkProfe() {
+    const pf = D.profe;
+    if (S.done) { await say(pf.name, fill(pf.done, pf)); showPrize(); return; }
+    if (!S.met.profe) { for (const l of pf.intro) await say(pf.name, fill(l, pf)); S.met.profe = true; }
+    else await say(pf.name, fill(rand(pf.again), pf));
+    const code = await askCode(pf.name, fill(pf.ask, pf));
+    if (code === null) return;
+    if (norm(code) === norm(codeWord())) {
+      S.done = true; S.end = S.end || Date.now();
+      award('escape');
+      for (const l of pf.win) await say(pf.name, fill(l, pf));
+      showPrize();
+    } else {
+      await say(pf.name, fill(rand(pf.wrong), pf));
+    }
   }
 
   // ================= LOGROS / TOAST =================
@@ -239,9 +253,9 @@
       const mine = !S.profe && S.project === p.id;
       d.className = 'slot' + (have ? ' have' : '') + (mine ? ' mine' : '');
       const who = have ? '' : (S.hints[i] ? '→ ' + S.hints[i] : (mine ? 'tuyo' : ''));
-      d.innerHTML = `<div class="em">${p.emoji}</div><div class="pc">${have ? p.piece : '?'}</div><div class="who">${who}</div>`;
+      d.innerHTML = `<div class="em">${p.emoji}</div><div class="pc">${have ? pieceOf(i) : '?'}</div><div class="who">${who}</div>`;
       d.addEventListener('click', () => {
-        if (have) toast(`${p.emoji} Pieza ${i + 1}: «${p.piece}»`);
+        if (have) toast(`${p.emoji} Pieza ${i + 1}: «${pieceOf(i)}»`);
         else if (S.hints[i]) toast(`${p.emoji} Pieza ${i + 1}: la tiene ${S.hints[i]}`);
         else if (mine) toast(`${p.emoji} Es su proyecto: otra persona debe conseguir esta pieza.`);
         else toast(`${p.emoji} Pieza ${i + 1}: hable con ${p.npc.name}`);
@@ -253,27 +267,20 @@
   // ================= PANTALLAS =================
   function showStart() {
     const el = $('#start'); el.classList.remove('hidden');
-    const saved = store.get();
-    let html = `<div class="inner"><h1>${D.title}</h1><h2>${D.subtitle}</h2>`;
-    if (saved && saved.name) {
-      html += `<div class="grid"><button class="pbtn primary" id="cont">Continuar como ${saved.name}</button></div><h3>…o elegir otra jugadora</h3>`;
-    } else {
-      html += `<p>¿Quién juega?</p>`;
-    }
-    html += `<div class="grid">`;
-    players.forEach((pl, k) => {
-      const p = projects[projIdx(pl.project)];
-      html += `<button class="pbtn" data-k="${k}">${pl.name}<small>${p.emoji} ${p.name}</small></button>`;
+    let html = `<div class="inner"><h1>${D.title}</h1><h2>${D.subtitle}</h2><p>¿Quién juega?</p><div class="grid">`;
+    roster.forEach(r => {
+      const p = projects[projIdx(r.project)];
+      if (r.absent) html += `<button class="pbtn dead" disabled>💀 ${r.name}<small>no vino</small></button>`;
+      else html += `<button class="pbtn" data-k="${players.indexOf(r)}">${r.name}<small>${p.emoji} ${p.name}</small></button>`;
     });
     if (isProfeURL) html += `<button class="pbtn ghost" data-k="profe">🧪 Modo profe (todas las piezas)</button>`;
     html += `</div></div>`;
     el.innerHTML = html;
     el.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => newGame(b.dataset.k)));
-    const c = $('#cont'); if (c) c.addEventListener('click', () => resume(saved));
   }
   function newGame(k) {
-    const pl = k === 'profe' ? { name: 'Profe', project: null, pieces: projects.map((_, i) => i) } : players[+k];
-    S = { name: pl.name, project: pl.project, profe: k === 'profe', pieces: pl.pieces.slice(),
+    const pl = k === 'profe' ? { name: 'Profe', project: null, group: 0, pieces: projects.map((_, i) => i) } : players[+k];
+    S = { name: pl.name, project: pl.project, group: pl.group, profe: k === 'profe', pieces: pl.pieces.slice(),
       met: {}, solved: {}, known: {}, hints: {}, count: {}, ach: [], start: Date.now(), end: null, done: false, pos: null };
     Object.assign(P, { x: 5, y: 13, fx: 5, fy: 13, t: 1, dir: 'up', path: [], pending: null });
     $('#start').classList.add('hidden');
@@ -292,7 +299,7 @@
     let h = `<div class="inner"><h1>Notas</h1><h2>${S.name}${S.profe ? '' : ' · ' + projects[projIdx(S.project)].name}</h2>`;
     h += `<h3>Piezas del código</h3>`;
     projects.forEach((p, i) => {
-      const st = S.known[i] ? `«${p.piece}»` : S.hints[i] ? `la tiene ${S.hints[i]}` : (!S.profe && S.project === p.id) ? 'su proyecto: ¡que otra la consiga!' : 'pendiente';
+      const st = S.known[i] ? `«${pieceOf(i)}»` : S.hints[i] ? `la tiene ${S.hints[i]}` : (!S.profe && S.project === p.id) ? 'su proyecto: ¡que otra la consiga!' : 'pendiente';
       h += `<div class="row"><span>${i + 1}. ${p.emoji} ${p.npc.name}</span><span class="r">${st}</span></div>`;
     });
     h += `<h3>Logros</h3>`;
@@ -310,8 +317,8 @@
   function showPrize() {
     const el = $('#prize'); el.classList.remove('hidden');
     const got = D.achievements.filter(a => S.ach.includes(a.id)).map(a => a.name).join('<br>');
-    el.innerHTML = `<div class="inner"><h1>${D.prize.title}</h1><div class="bigcode">${finalCode}</div>
-      <p>${D.prize.text}</p><h3>${S.name}</h3><p>Tiempo: ${fmtTime(S.end - S.start)}</p><p>${got}</p>
+    el.innerHTML = `<div class="inner"><h1>${D.prize.title}</h1><div class="bigcode">${codeWord()}</div>
+      <p>${myCode().prize || ''}</p><p>${D.prize.text}</p><h3>${S.name}</h3><p>Tiempo: ${fmtTime(S.end - S.start)}</p><p>${got}</p>
       <div class="grid" style="margin-top:20px"><button class="pbtn primary" id="pclose">Volver a la sala</button></div></div>`;
     $('#pclose').onclick = () => el.classList.add('hidden');
   }
@@ -455,6 +462,7 @@
       if (e.kind === 'obj') drawEmoji(e.e, e.x, e.y);
       else drawPerson(e.x * T, e.y * T, e.npc.look, e.dir || 'down', Math.round(Math.sin(t * 2 + e.x) * 0.8), 0);
       // indicadores
+      if (S && e.isProfe && !S.done) bubble(e.x, e.y, '!', PAL.accent, t);
       if (S && e.project) {
         const mine = !S.profe && S.project === e.project.id;
         if (S.known[e.idx]) bubble(e.x, e.y, '✓', '#81B29A', t);
@@ -499,8 +507,11 @@
     update(dt); draw(now);
     requestAnimationFrame(loop);
   }
-  resize(); showStart(); requestAnimationFrame(loop);
+  resize();
+  const saved = store.get();
+  if (saved && saved.name) { showStart(); resume(saved); } else showStart();
+  requestAnimationFrame(loop);
 
   // Para depurar desde la consola
-  window.__lab = { players, finalCode, holdersOf };
+  window.__lab = { players: players.map(p => ({ name: p.name, project: p.project, group: p.group, code: codes[p.group].pieces.join(''), pieces: p.pieces })) };
 })();

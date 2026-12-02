@@ -86,3 +86,5 @@ button { font: inherit; cursor: pointer; }
   background: var(--paper); color: var(--ink); padding: 10px 14px; border-radius: 8px; border: 3px solid var(--ink);
   font-size: 14px; opacity: 0; transition: .25s; z-index: 40; pointer-events: none; max-width: 90vw; text-align: center; }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.pbtn.dead { background: #4A4659; color: #8A8597; box-shadow: none; filter: grayscale(1); cursor: not-allowed; text-decoration: line-through; }
+.pbtn.dead small { text-decoration: none; color: #6E6880; }
