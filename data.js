@@ -142,7 +142,7 @@ window.GAME_DATA = {
         ],
         quiz: {
           question: "¿Qué biopolímero se obtiene de azúcares fermentados (p. ej. almidón de maíz) y se usa en empaques compostables?",
-          options: ["PLA (ácido poliláctico)", "PET", "PVC"],
+          options: ["PLA", "PET", "PVC"],
           correct: 0,
           ok: ["¡Correcto! Se degrada más rápido que mi paciencia. {m}"],
           fail: ["Eso es plástico de toda la vida. Una tortuga acaba de llorar."]
@@ -169,21 +169,21 @@ window.GAME_DATA = {
         name: "Abuela Orquídea",
         x: 8, y: 8,
         look: { skin: "#E8C2A0", hair: "#F2F2F2", shirt: "#8E7DBE", pants: "#4B3F5E" },
-        muletillas: ["Ay, mi amor.", "Eso huele a gloria."],   // TODO
+        muletillas: ["¡Qué maravilla!", "Eso huele a gloria."],   // TODO
         absentLines: [
-          "Ay, mi amor... ¿y Camille? ¿No vino?",
+          "Por cierto... ¿y Camille? ¿No vino?",
           "Mmm. Sospechoso. Muy sospechoso. La última vez que alguien faltó así, desapareció una vaina curada entera. 🕵️"
         ],
         intro: [
-          "Venga, mi amor, acérquese. Yo polinizo flores a mano desde antes que existiera el Erasmus. {m}",
+          "¡Hola, hola! Yo polinizo las flores de vainilla a mano, una por una, desde hace 50 años. {m}",
           "Pero antes de darle algo, una preguntita."
         ],
         quiz: {
           question: "¿Cuál es el compuesto principal responsable del aroma de la vainilla?",
           options: ["Vainillina", "Limoneno", "Eugenol"],
           correct: 0,
-          ok: ["¡Eso, mi cielo! Huele usted a curado perfecto. {m}"],
-          fail: ["Eso huele a limón, mi amor. Vuelva a pensar."]
+          ok: ["¡Eso es! Usted sabe más que una vaina bien curada. {m}"],
+          fail: ["Eso huele a limón. Piénselo otra vez."]
         },
         article: {
           pitch: "Llévese esta lectura, que vale más que una vaina:",
@@ -237,13 +237,13 @@ window.GAME_DATA = {
       name: "Reviewer 2",
       x: 8, y: 12,
       look: { skin: "#C9A27E", hair: "#111111", shirt: "#1D1D1D", pants: "#1D1D1D" },
-      muletillas: ["Major revisions."],
+      muletillas: ["¡Correcciones, correcciones!"],
       lines: [
-        "Rechazado. ¿Por qué? Porque sí.",
-        "El tamaño de muestra es insuficiente. Sí, aunque sea n = 4000.",
-        "Sugiero citar mis 47 artículos para fortalecer el manuscrito.",
-        "La figura 3 está bonita. Rechazado de todas formas.",
-        "Major revisions. Dos veces."
+        "Hay que hacer correcciones a su propuesta. ¡Correcciones, correcciones!",
+        "¿Ya hizo las correcciones? Muy bien. Ahora hay que corregir las correcciones.",
+        "Esta coma va acá. Correcciones, correcciones, ¡CORRECCIONES!",
+        "La figura está bonita... pero igual hay correcciones.",
+        "propuesta_final_FINAL_v3_ahorasi.docx... Correcciones."
       ]
     },
     {
@@ -293,7 +293,7 @@ window.GAME_DATA = {
     intro: [
       "¡Alto! Nadie sale de este lab sin pasar por el control de calidad. {m}",
       "¿Saben qué hace un HPLC-MS? Pesa moléculas. Es como una balanza de cocina... pero cuesta como una casa muy grande.",
-      "Y hablando de hambre: cada una tiene una clave DISTINTA. Junte sus piezas en orden: 🍄 → 🍫 → 📦 → 🌸 → ❓"
+      "Cada una tiene una clave DISTINTA. Junte sus piezas en orden: 🍄 → 🍫 → 📦 → 🌸 → ❓"
     ],
     again: [
       "¿Otra vez por aquí? Espero que esta vez venga con la clave limpia. {m}",
@@ -305,12 +305,14 @@ window.GAME_DATA = {
       "Esa clave tiene más ruido que la radio del bus.",
       "Mmm... eso no lo encuentro ni en la base de datos ni en Google.",
       "Esa clave está contaminada. ¿Seguro que preguntó en la mesa?",
-      "Si eso es una clave, yo soy Reviewer 2. Intente otra vez."
+      "Esa clave necesita correcciones. ¡Correcciones, correcciones!"
     ],
     win: [
       "...",
       "*BIP BIP* Pico limpio, señal perfecta. ¡Identificación confirmada! 🎉",
-      "Este semestre leyeron artículos, presentaron avances y sobrevivieron a Reviewer 2. Y hoy aprendieron un poquito del proyecto de cada una. Ese era el truco.",
+      "Sobrevivieron a su último semestre: artículos, presentaciones, avances, correcciones... y aun así llegaron hasta aquí.",
+      "Y hoy, sin darse cuenta, aprendieron de los proyectos de sus compañeras. Ese era el truco: ninguna llega sola a la meta.",
+      "Fue un gusto acompañarlas este semestre. Estoy muy orgulloso de ustedes. 💛",
       "La puerta está abierta. Pero antes... la recompensa."
     ],
     done: "Ya pasaron el control de calidad. Vayan a comer, que el HPLC no se va a ningún lado. {m}"
@@ -340,7 +342,7 @@ window.GAME_DATA = {
   achievements: [
     { id: "lector", name: "📄 Lectora empedernida", desc: "Abrió un artículo (¿lo leyó? no sabemos)." },
     { id: "cafeina", name: "☕ Cafeína dependiente", desc: "Habló 5 veces con la cafetera." },
-    { id: "reviewer", name: "🥀 Sobreviviente de Reviewer 2", desc: "Aguantó 3 rechazos seguidos." },
+    { id: "reviewer", name: "✍️ Sobreviviente de las correcciones", desc: "Aguantó 3 rondas de correcciones." },
     { id: "sabia", name: "🧠 Sabe de todo", desc: "Respondió todas las preguntas que le tocaban." },
     { id: "escape", name: "🚪 Escapó del lab", desc: "Le dio la clave correcta al Profe." }
   ]
